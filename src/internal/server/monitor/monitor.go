@@ -22,11 +22,11 @@ type Monitor struct {
 
 
 // Agregates and returns all host's static hardware info
-func GetSystemInfo() (metrics.SystemInfo, error) {
+func (m Monitor) GetSystemInfo() (metrics.SystemInfo, error) {
 	return metrics.SystemInfo{}, nil
 }
 
 // Agregates and generates a snapshot of the host's system consumption in an instant
-func GenerateSnapshot() (metrics.SystemSnapshot, error) {
+func (m Monitor) GenerateSnapshot() (metrics.SystemSnapshot, error) {
 	return metrics.SystemSnapshot{}, nil
 }
