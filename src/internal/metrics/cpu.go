@@ -1,6 +1,6 @@
 package metrics
 
-// Contains all the minimal information to
+// Contains all the minimal information to indentify the host's CPU
 type CpuStaticData struct {
 	VendorId  		  string  `json:"vendorId"`
 	Family	  		  string  `json:"family"`
