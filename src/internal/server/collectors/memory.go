@@ -33,4 +33,6 @@ func (c MemCollector) GetDynamicData(ctx context.Context) (metrics.MemDynamicDat
 	data.Available = v.Available
 	data.Free = v.Free
 	data.Used = v.Used
+
+	return data, nil
 }
