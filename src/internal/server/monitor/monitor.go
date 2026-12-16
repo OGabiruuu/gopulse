@@ -45,6 +45,19 @@ func parallelCollectionTask(wg *sync.WaitGroup, errCh chan<- error, collectionTa
 	}
 }
 
+// Constructs a monitor with the passed collectors for each resource
+func NewMonitor(
+	cpu Collector[metrics.CpuStaticData, metrics.CpuDynamicData],
+	mem Collector[metrics.MemStaticData, metrics.MemDynamicData],
+	disk Collector[[]metrics.PartitionStaticData, []metrics.PartitionDynamicData],
+) *Monitor {
+	return &Monitor {
+		cpu: cpu,
+		mem: mem,
+		disk: disk,
+	}
+}
+
 // Agregates and returns all host's static hardware info
 func (m *Monitor) GetSystemInfo(ctx context.Context) (metrics.SystemInfo, error) {
 	system := metrics.SystemInfo{}
