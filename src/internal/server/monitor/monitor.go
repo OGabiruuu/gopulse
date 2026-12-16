@@ -8,41 +8,12 @@ import (
 	"github.com/OGabiruuu/gopulse/internal/metrics"
 )
 
-// A collector abstracts gopsutils returning specif structs for static
-// and dynamic data separately
-type Collector[S any, D any] interface {
-	GetStaticData(ctx context.Context) (S, error)
-	GetDynamicData(ctx context.Context) (D, error)
-}
 
 // Monitor expects a collector for each of the host's resources,
 type Monitor struct {
 	cpu Collector[metrics.CpuStaticData, metrics.CpuDynamicData]
 	mem Collector[metrics.MemStaticData, metrics.MemDynamicData]
 	disk Collector[[]metrics.PartitionStaticData, []metrics.PartitionDynamicData]
-}
-
-// Auxiliar function to generycally call any of Collector interface's implementers
-func collectionTask[T any](ctx context.Context, resourceDest *T, collect func(context.Context) (T, error)) func() (error) {
-	return func() error {
-		resourceData, err := collect(ctx)
-		if err != nil {
-			return err
-		}
-
-		*resourceDest = resourceData
-		return nil
-	}
-}
-
-// Auxiliar function to implement a CollectionTaks as a go routine, propagating errors with fan-in/fan-out
-func parallelCollectionTask(wg *sync.WaitGroup, errCh chan<- error, collectionTask func() error) {
-	defer wg.Done()
-
-	err := collectionTask()
-	if err != nil {
-		errCh <- err
-	}
 }
 
 // Constructs a monitor with the passed collectors for each resource
