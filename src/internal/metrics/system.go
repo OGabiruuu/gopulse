@@ -1,5 +1,6 @@
 package metrics
 
+import "time"
 
 // Unifies all host's hardware information with the composition of static data
 type SystemInfo struct {
@@ -13,4 +14,5 @@ type SystemSnapshot struct {
 	CpuState CpuDynamicData
 	MemState MemDynamicData
 	DiskState []PartitionDynamicData
+	Timestamp time.Time
 }
