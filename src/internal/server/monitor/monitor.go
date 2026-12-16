@@ -82,3 +82,39 @@ func (m *Monitor) GenerateSnapshot(ctx context.Context) (metrics.SystemSnapshot,
 	snapshot.Timestamp = time.Now().UTC()
 	return snapshot, nil
 }
+
+// Runs the collect cycle asynchronously when a positive interval is given
+func (m *Monitor) Run(ctx context.Context, interval time.Duration) <-chan SnapshotResult {
+	results := make(chan SnapshotResult, 1)
+	ticker := time.Tick(interval)
+	var counter uint64
+
+	go func() {
+		defer close(results)
+
+		// Executing a snapshot on a tick or returning if the calle ended.
+		for {
+			select {
+				case <-ctx.Done():
+					return
+				case <-ticker:
+					counter++
+					snap, err := m.GenerateSnapshot(ctx)
+
+					// Verifying if context was canceled
+					if ctx.Err() != nil {
+						return
+					}
+
+					// Droping oldest and sending the current value
+					select {
+						case <-results:
+						default:
+					}
+					results <- SnapshotResult{counter, snap, err}
+			}
+		}
+	}()
+
+	return results
+}
