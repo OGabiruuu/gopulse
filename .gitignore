@@ -1,0 +1,6 @@
+# OS-specif files
+.DS_Store
+
+# Temporary
+*.tmp
+/tmp
