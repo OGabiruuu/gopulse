@@ -21,7 +21,6 @@ Every message follow this envelope:
 ```json
 {
   type: String
-  version: Number
   topic: String | null
   payload: Any | null
 }
@@ -32,7 +31,7 @@ Some kinds of message may have different payloads, each one being handled by the
 | Type | Direction        | Has topic | has payload | Intended use |
 | ---- | ---------------- | --------- | ----------- | ------------ |
 | HEY  | Server to Client | NO | YES | Sends the publisher readable identifier and the disponible topics |
-| SUB  | Client to Server | YES | YES | Client starts a subscription at a topic |
+| SUB  | Client to Server | NO | YES | Client starts a subscription at a topic |
 | SYS  | Server to Client | YES | YES | Server responds SUB, confirming a subscription, and passing system's topic metadata at payload  |
 | SNP  | Server to Client | YES | YES | Server publishes collected metrics for that topic
 | FIN  | Client to Server | YES | NO | Client terminates the subscription |
@@ -70,17 +69,28 @@ Besides, if anything goes wrong at the publisher or the `SUB`, `ACK`, `MSG` exch
 
 ### Payloads obligations
 
-- **HEY:** Must contain a list with every topic's name
-- **SYS:** Must send the aimes topic's name
+- **HEY:** Must contain the publisher's inner identifier, version and a list with every topic name
+- **SYS:** Must be the topic's application specific metadata
+- **SUB:** Must be the topic's name
 - **SNP:** Must have a counter of the collect, it's timestamp and application specific data at `data` field
 - **ERR:** Must bring the error code.
 
-Here it goes an example of a `SNP` package
+Notice that only `HEY` and `SNP` have a internal structure for it's payload. Here it goes some exmples for them:
+
+```json
+{
+  type: "HEY",
+  payload: {
+    version: 1,
+    identifier: "A very nice publisher",
+    topics: ["CPU1", "CPU2", "Memory", "Network"]
+  }
+}
+```
 
 ```json
 {
   type: "SNP",
-  version: 1,
   topic: "memory"
   payload: {
     count: 28,
